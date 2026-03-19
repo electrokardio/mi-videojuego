@@ -1,0 +1,169 @@
+<!DOCTYPE html><html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    color: white;
+    font-family: Arial;
+}#player {
+position: absolute;
+bottom: 20px;
+left: 40%;
+width: 60px;
+}
+
+.bullet {
+position: absolute;
+width: 10px;
+height: 20px;
+background: yellow;
+}
+
+#score {
+position: absolute;
+top: 10px;
+left: 10px;
+}
+
+#lives {
+position: absolute;
+top: 10px;
+right: 10px;
+}
+
+#gameover {
+position: absolute;
+top: 40%;
+left: 50%;
+transform: translate(-50%, -50%);
+font-size: 30px;
+display: none;
+}
+</style>
+
+</head><body><div id="score">Puntos: 0</div>
+<div id="lives">Vidas: 3</div>
+<div id="gameover">GAME OVER</div><img id="player" src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png"><script>
+
+var player = document.getElementById("player");
+var score = 0;
+var lives = 3;
+var gameOver = false;
+
+/* ENEMIGOS */
+var enemies = [];
+
+for (var i = 0; i < 3; i++) {
+var e = document.createElement("img");
+e.src = "https://cdn-icons-png.flaticon.com/512/616/616408.png";
+e.style.position = "absolute";
+e.style.top = (50 + i * 70) + "px";
+e.style.left = Math.random() * (window.innerWidth - 60) + "px";
+e.style.width = "60px";
+document.body.appendChild(e);
+
+enemies.push({
+    el: e,
+    dir: Math.random() > 0.5 ? 1 : -1,
+    speed: 1 + Math.random() * 2
+});
+
+}
+
+/* DISPARO */
+document.onclick = function(e) {
+
+if (gameOver) return;
+
+var xTouch = e.clientX;
+player.style.left = (xTouch - 30) + "px";
+
+var bullet = document.createElement("div");
+bullet.className = "bullet";
+
+var x = player.offsetLeft + 25;
+var y = player.offsetTop;
+
+bullet.style.left = x + "px";
+bullet.style.top = y + "px";
+
+document.body.appendChild(bullet);
+
+var move = setInterval(function() {
+    y -= 10;
+    bullet.style.top = y + "px";
+
+    enemies.forEach(function(enemy) {
+
+        if (
+            y < enemy.el.offsetTop + 60 &&
+            x > enemy.el.offsetLeft &&
+            x < enemy.el.offsetLeft + 60
+        ) {
+            score++;
+            document.getElementById("score").innerText = "Puntos: " + score;
+
+            enemy.el.style.left = Math.random() * (window.innerWidth - 60) + "px";
+            enemy.el.style.top = "50px"; // vuelve arriba
+
+            bullet.remove();
+            clearInterval(move);
+        }
+
+    });
+
+    if (y < 0) {
+        bullet.remove();
+        clearInterval(move);
+    }
+
+}, 30);
+
+};
+
+/* MOVIMIENTO REAL */
+setInterval(function() {
+
+if (gameOver) return;
+
+enemies.forEach(function(enemy) {
+
+    var x = enemy.el.offsetLeft;
+    var y = enemy.el.offsetTop;
+
+    x += enemy.speed * enemy.dir;
+
+    if (x <= 0 || x >= window.innerWidth - 60) {
+        enemy.dir *= -1;
+
+        // 👇 BAJA UN POCO
+        y += 20;
+        enemy.el.style.top = y + "px";
+    }
+
+    // 💀 SI LLEGA ABAJO → pierde vida
+    if (y > window.innerHeight - 100) {
+        lives--;
+        document.getElementById("lives").innerText = "Vidas: " + lives;
+
+        // reset enemigo
+        enemy.el.style.top = "50px";
+        enemy.el.style.left = Math.random() * (window.innerWidth - 60) + "px";
+
+        if (lives <= 0) {
+            document.getElementById("gameover").style.display = "block";
+            gameOver = true;
+        }
+    }
+
+    enemy.el.style.left = x + "px";
+
+});
+
+}, 50);
+
+</script></body>
+</html>
